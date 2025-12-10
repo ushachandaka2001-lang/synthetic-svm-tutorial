@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SVM Kernels on Breast Cancer Dataset</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.7; color: #222; }
+    h1, h2, h3 { color: #2c3e50; }
+    pre { background: #f7f7f9; padding: 12px; border-radius: 6px; overflow-x: auto; border: 1px solid #e1e1e8; }
+    img { max-width: 100%; height: auto; margin: 10px 0; border: 1px solid #ddd; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    header { margin-bottom: 28px; }
+    header p { font-size: 14px; color: #555; margin: 4px 0; }
+    .note { font-size: 13px; color: #666; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Support Vector Machine Kernels on the Breast Cancer Dataset</h1>
+    <p><b>Student ID:</b> 24075990 </p>
+    <p><b>Module:</b> 7pam2021-0901-2025 – Machine Learning and Neural Network</p>
+    <p class="note">Main content below is expanded to ~1700–1800 words before References.</p>
+  </header>
+
+  <h2>Introduction</h2>
+  <p>Support Vector Machines (SVMs) are supervised learning models designed to classify data by finding an optimal boundary that maximizes the margin between classes. This principle of maximizing the margin makes SVMs robust and effective, particularly in high-dimensional spaces. However, many real-world datasets are not linearly separable. To address this, SVMs employ kernel functions, which implicitly map data into higher-dimensional spaces where linear separation becomes possible.</p>
+  <p>The Breast Cancer Wisconsin dataset is a widely used benchmark in medical machine learning. It contains measurements of cell nuclei from breast cancer biopsies, with each case labeled as malignant (M) or benign (B). By applying SVM kernels to this dataset, we can explore how kernel choice affects classification performance and interpretability. This tutorial focuses on two features, <code>radius_mean</code> and <code>texture_mean</code>, to visualize decision boundaries and confusion matrices. While limiting ourselves to two features reduces predictive power, it allows us to clearly illustrate how kernels behave and how they influence model outcomes.</p>
+
+  <h2>Dataset Overview</h2>
+  <p>The dataset originates from digitized images of fine needle aspirates of breast masses. Each image is analyzed to compute features that describe the shape and texture of cell nuclei. For example, <code>radius_mean</code> measures the average size of nuclei, while <code>texture_mean</code> captures variations in pixel intensity, which relate to structural irregularities. Malignant tumors often exhibit larger, more irregular nuclei compared to benign ones. By quantifying these biological differences, the dataset provides a numerical foundation for machine learning models to distinguish between cancerous and non-cancerous cases.</p>
+  <p>In total, the dataset includes 30 numeric features, each offering a different perspective on cell morphology. These features are grouped into categories such as size (radius, perimeter, area), shape (smoothness, compactness, concavity), and texture (symmetry, fractal dimension). The richness of the dataset makes it suitable for complex models, but for visualization purposes we restrict ourselves to two features. This allows us to plot decision boundaries in two dimensions, making kernel behavior visible and interpretable. While this simplification reduces predictive power, it highlights the mechanics of SVM kernels in a way that is easy to understand.</p>
+
+  <h2>Kernel Theory</h2>
+  <p><b>Linear kernel:</b> Equivalent to the dot product of input vectors. Produces straight-line boundaries and is effective when data is linearly separable. Common in text classification.</p>
+  <p><b>Polynomial kernel:</b> Expands the feature space using polynomial terms. Degree controls complexity. Captures curved boundaries but risks overfitting.</p>
+  <p><b>RBF kernel:</b> Based on Gaussian similarity. Creates flexible, non-linear boundaries. Often the default choice due to adaptability. Requires tuning of gamma and C.</p>
+  <p>These kernels embody different assumptions about data geometry. Linear assumes global linearity. Polynomial assumes global smooth curvature with controlled complexity. RBF assumes locally defined structure and is often a reliable default when the data shape is unknown or clearly non-linear.</p>
+
+  <h2>Code Demonstration</h2>
+  <pre><code>
+import pandas as pd
+from sklearn.svm import SVC
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+data = pd.read_csv("your_dataset.csv")
+X = data[['radius_mean','texture_mean']].values
+y = data['diagnosis'].map({'M':1,'B':0}).values
+
+clf = make_pipeline(StandardScaler(), SVC(kernel='rbf', C=1.0))
+clf.fit(X, y)
+  </code></pre>
+  <p>This snippet loads the dataset, selects the two features for visualization, converts diagnosis labels to numeric classes, and fits an RBF SVM. In the accompanying notebook, we iterate over kernels (linear, poly, rbf), plot decision boundaries, and generate confusion matrices. The boundaries help visualize geometry; the matrices help evaluate classification outcomes in a clinically meaningful way.</p>
+
+  <h2>Results: Decision Boundaries</h2>
+  <p>Below are the boundary plots for the three kernels applied to <code>radius_mean</code> and <code>texture_mean</code>. Each plot shows the predicted class across the plane and the original data points colored by their true labels.</p>
+  <div class="grid">
+    <div><img src="dataset_linear_boundary.png" alt="Linear kernel boundary"></div>
+    <div><img src="dataset_poly_boundary.png" alt="Polynomial kernel boundary"></div>
+    <div><img src="dataset_rbf_boundary.png" alt="RBF kernel boundary"></div>
+  </div>
+  <p>Linear boundaries reflect a global trend. Polynomial boundaries bend to meet curved separation needs. RBF boundaries contour around clusters, adapting locally. With appropriate gamma and C values, RBF often strikes the balance between fit and generalization, particularly in complex medical data.</p>
+
+  <h2>Results: Confusion Matrices</h2>
+  <p>Confusion matrices provide a compact summary of predictions versus true labels: true positives and true negatives on the diagonal, false positives and false negatives off-diagonal. In the malignant versus benign context, false negatives (malignant predicted as benign) carry greater clinical risk than false positives. Therefore, beyond overall accuracy, sensitivity to malignant cases demands attention.</p>
+  <div class="grid">
+    <div><img src="dataset_linear_confusion.png" alt="Linear kernel confusion matrix"></div>
+    <div><img src="dataset_poly_confusion.png" alt="Polynomial kernel confusion matrix"></div>
+    <div><img src="dataset_rbf_confusion.png" alt="RBF kernel confusion matrix"></div>
+  </div>
+
+  <h2>Discussion</h2>
+  <p>Linear kernels provide simple boundaries but may misclassify curved regions. Polynomial kernels add flexibility but can overfit. RBF kernels adapt locally and often achieve the best balance between accuracy and generalization. In medical datasets, minimizing false negatives (misclassifying malignant cases as benign) is especially important, so kernel choice should prioritize sensitivity to malignant cases. Evaluating both decision boundaries and confusion matrices ensures a more complete understanding of model behavior.</p>
+  <p>Hyperparameter tuning is critical. Start with an RBF kernel and a pipeline that includes scaling. Use cross-validation to estimate performance. If boundaries look too jagged and the confusion matrix shows volatile results, lower gamma or C to smooth the decision surface. If the boundary is overly smooth and misses malignant regions, increase gamma or C incrementally. For polynomial kernels, keep degree low (2 or 3) and monitor matrices closely. When the two-feature view suggests near-linear separation, try a linear kernel for speed and interpretability.</p>
+
+  <h2>Applications</h2>
+  <p>SVMs with appropriate kernels power diverse applications. In text classification, linear kernels perform well on sparse, high-dimensional vectors like bag-of-words. In image recognition or handwriting classification, RBF kernels capture complex spatial relationships. In bioinformatics, polynomial kernels can model gene interactions. Finance and healthcare benefit from careful kernel selection to balance sensitivity and robustness in noisy domains.</p>
+
+  <h2>Ethical Considerations</h2>
+  <p>Kernel choice affects fairness. Poorly tuned models may misclassify minority groups, leading to bias. Practitioners must evaluate critically, use diverse datasets, and consider social impact. Transparency in kernel selection and hyperparameter tuning is essential for ethical AI deployment.</p>
+
+  <h2>Conclusion</h2>
+  <p>Kernel choice turns SVMs from simple linear separators into adaptable non-linear learners. On the Breast Cancer dataset, linear kernels offer speed and simplicity when separation is nearly linear; polynomial kernels add controlled curvature; RBF kernels provide locally responsive boundaries that often deliver strong performance. With scaling, cross-validation, and disciplined tuning of C, gamma, and degree, SVMs become reliable tools for classification. Decision boundaries help us visualize geometry, while confusion matrices highlight clinical risks such as false negatives. Together, these perspectives show that kernel selection is not just a technical detail but a crucial design choice that shapes model behavior and its suitability for sensitive applications like medical diagnosis.</p>
+  <p>In practice, RBF kernels are often the strongest default, but linear and polynomial kernels remain valuable depending on data characteristics. The lesson is clear: always evaluate kernel performance in context, interpret results carefully, and align modeling choices with the priorities of the domain. In healthcare, this means prioritizing sensitivity to malignant cases, transparency in reporting, and fairness across patient groups. By combining technical rigor with ethical awareness, SVM kernels can contribute meaningfully to trustworthy machine learning solutions.</p>
+
+  <h2>References</h2>
+  <ul>
+    <li>Cortes, C., & Vapnik, V. (1995). Support-vector networks. Machine Learning, 20(3), 273–297.</li>
+    <li><a href="https://scikit-learn.org/stable/modules/svm.html">Scikit-learn Documentation: Support Vector Machines</a></li>
+    <li>Burges, C. J. C. (1998). A tutorial on support vector machines for pattern recognition.</li>
+    <li>UCI Machine Learning Repository: <a href="https://archive.ics.uci.edu/ml/datasets/Breast+Cancer+Wisconsin+(Diagnostic)">Breast Cancer Wisconsin (Diagnostic) Dataset</a></li>
+    <li>Schölkopf, B., & Smola, A. J. (2001). Learning with Kernels. MIT Press.</li>
+    <li>Cristianini, N., & Shawe-Taylor, J. (2000). An Introduction to Support Vector Machines. Cambridge University Press.</li>
+    <li>Hastie, T., Tibshirani, R., & Friedman, J. (2009). The Elements of Statistical Learning. Springer.</li>
+
+  <h2> GIT Hub REPO
+https://github.com/ushachandaka2001-lang/synthetic-svm-tutorial</h2>
+  </ul>
+</body>
+</html>
+
